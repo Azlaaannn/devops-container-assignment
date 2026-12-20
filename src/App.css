@@ -1,0 +1,32 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.container {
+  max-width: 750px;
+  margin: 100px auto;
+  padding: 50px;
+  text-align: center;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+h1 {
+  color: #2563eb;
+}
+
+.status {
+  margin: 25px 0;
+  padding: 15px;
+  background: #dcfce7;
+  color: #166534;
+  border-radius: 8px;
+}
