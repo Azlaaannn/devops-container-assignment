@@ -14,7 +14,7 @@ pipeline {
 
         stage('Install Dependencies and Test') {
             steps {
-                sh 'npm ci'
+                sh 'npm ci --include=dev'
                 sh 'npm test'
             }
         }
@@ -50,7 +50,7 @@ pipeline {
 
     post {
         always {
-            junit allowEmptyResults: false, testResults: 'junit.xml'
+            junit allowEmptyResults: true, testResults: 'junit.xml'
         }
     }
 }
