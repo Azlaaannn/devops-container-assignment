@@ -4,6 +4,10 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   test: {
-    environment: 'jsdom'
+    environment: 'jsdom',
+    reporters: ['default', 'junit'],
+    outputFile: {
+      junit: './junit.xml'
+    }
   }
 })

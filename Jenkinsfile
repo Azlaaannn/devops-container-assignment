@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = "devops-frontend"
+        DOCKER_IMAGE = 'devops-frontend'
     }
 
     stages {
@@ -21,19 +21,21 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                script {
-                    env.IMAGE_TAG = "${DOCKERHUB_USR}/${DOCKER_IMAGE}:${BUILD_NUMBER}"
-                    sh "docker build -t ${IMAGE_TAG} ."
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_TOKEN')]) {
+                    script {
+                        env.IMAGE_TAG = "${DOCKER_USER}/${DOCKER_IMAGE}:${BUILD_NUMBER}"
+                        sh 'docker build -t "$IMAGE_TAG" .'
+                    }
                 }
             }
         }
 
         stage('Push to Docker Hub') {
             steps {
-                script {
-                    docker.withRegistry('https://index.docker.io/v1/', 'dockerhub-creds') {
-                        sh "docker push ${IMAGE_TAG}"
-                    }
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_TOKEN')]) {
+                    sh 'echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin'
+                    sh 'docker push "$IMAGE_TAG"'
+                    sh 'docker logout'
                 }
             }
         }
@@ -41,8 +43,14 @@ pipeline {
         stage('Deploy') {
             steps {
                 sh 'docker rm -f react-frontend || true'
-                sh "docker run -d --name react-frontend -p 8083:80 ${IMAGE_TAG}"
+                sh 'docker run -d --name react-frontend -p 8083:80 "$IMAGE_TAG"'
             }
+        }
+    }
+
+    post {
+        always {
+            junit allowEmptyResults: false, testResults: 'junit.xml'
         }
     }
 }
